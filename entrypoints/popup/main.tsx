@@ -25,6 +25,7 @@ function PopupApp() {
     settings,
     setSettings,
     skills,
+    cacheCount,
     newHost,
     setNewHost,
     statusMsg,
@@ -41,7 +42,7 @@ function PopupApp() {
     downloadDumpPreview,
     handleExport,
     handleImport,
-    handleReset,
+    handleClearData,
     handleDeleteSkill,
   } = useSettingsState();
 
@@ -189,13 +190,22 @@ function PopupApp() {
             <div class="space-y-2 rounded-lg border border-slate-200 bg-slate-50 p-2.5 dark:border-slate-700 dark:bg-slate-800">
               <div class="flex items-center justify-between gap-2">
                 <span class="truncate text-xs font-medium">Situs: {currentHost}</span>
-                <button
-                  type="button"
-                  onClick={() => void toggleExcludeCurrent()}
-                  class="rounded border border-slate-300 bg-white px-2 py-0.5 text-xs hover:bg-slate-100 dark:border-slate-600 dark:bg-slate-900 dark:hover:bg-slate-700"
-                >
-                  {hostExcluded ? 'Aktifkan situs' : 'Kecualikan'}
-                </button>
+                <div class="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => setTab('sites')}
+                    class="rounded border border-rose-300 bg-white px-2 py-0.5 text-xs text-rose-700 hover:bg-rose-50 dark:border-rose-800 dark:bg-slate-900 dark:text-rose-300 dark:hover:bg-rose-950"
+                  >
+                    Clear data...
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => void toggleExcludeCurrent()}
+                    class="rounded border border-slate-300 bg-white px-2 py-0.5 text-xs hover:bg-slate-100 dark:border-slate-600 dark:bg-slate-900 dark:hover:bg-slate-700"
+                  >
+                    {hostExcluded ? 'Aktifkan situs' : 'Kecualikan'}
+                  </button>
+                </div>
               </div>
               <div class="flex items-center justify-between gap-2">
                 <span class="text-xs text-slate-500 dark:text-slate-400">Mode Next:</span>
@@ -278,12 +288,16 @@ function PopupApp() {
         <SitesAndSkillsSection
           settings={settings}
           skills={skills}
+          cacheCount={cacheCount}
+          currentHost={currentHost}
           newHost={newHost}
           onNewHostChange={setNewHost}
           onPersist={persist}
           onExportSkills={() => void handleExport()}
           onImportSkills={(e) => void handleImport(e)}
-          onResetAll={() => void handleReset()}
+          onClearData={async (req) => {
+            await handleClearData(req);
+          }}
           onDeleteSkill={(id) => void handleDeleteSkill(id)}
           compact
         />

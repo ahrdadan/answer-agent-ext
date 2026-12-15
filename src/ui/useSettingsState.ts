@@ -6,13 +6,17 @@ import {
 } from '../shared/types';
 import type { Skill } from '../skills/schema';
 import {
-  clearAllSkills,
-  clearAnswerCache,
   deleteSkill,
   exportSkillsJson,
   getAllSkills,
+  getAnswerCacheCount,
   importSkillsJson,
 } from '../storage/db';
+import {
+  executeClearData,
+  type ClearDataRequest,
+  type ClearDataResult,
+} from '../storage/clearData';
 import { getSettings, saveSettings } from '../storage/settings';
 import type { AdapterDebugDump } from '../transport/adapters/dumpSchema';
 import type { ProviderTabInfo } from './SettingsSections';
@@ -20,6 +24,7 @@ import type { ProviderTabInfo } from './SettingsSections';
 export function useSettingsState() {
   const [settings, setSettings] = useState<ExtensionSettings>(DEFAULT_SETTINGS);
   const [skills, setSkills] = useState<Skill[]>([]);
+  const [cacheCount, setCacheCount] = useState(0);
   const [newHost, setNewHost] = useState('');
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
   const [providerTab, setProviderTab] = useState<ProviderTabInfo | null>(null);
@@ -35,9 +40,15 @@ export function useSettingsState() {
   }, []);
 
   const loadAll = useCallback(async () => {
-    const [s, sk] = await Promise.all([getSettings(), getAllSkills(), refreshProviderTab()]);
+    const [s, sk, cc] = await Promise.all([
+      getSettings(),
+      getAllSkills(),
+      getAnswerCacheCount(),
+      refreshProviderTab(),
+    ]);
     setSettings(s);
     setSkills(sk);
+    setCacheCount(cc);
   }, [refreshProviderTab]);
 
   useEffect(() => {
@@ -133,10 +144,21 @@ export function useSettingsState() {
     }
   };
 
-  const handleReset = async () => {
-    await Promise.all([clearAllSkills(), clearAnswerCache()]);
+  const handleClearData = async (request: ClearDataRequest): Promise<ClearDataResult> => {
+    const res = await executeClearData(request);
     await loadAll();
-    setStatusMsg('Semua skill dan cache jawaban telah direset.');
+    const parts = [
+      `${res.skillsDeleted} skill`,
+      `${res.cacheDeleted} cache`,
+      `${res.siteProfilesCleared} profil situs`,
+    ];
+    if (res.settingsReset) parts.push('pengaturan & API key direset');
+    setStatusMsg(
+      res.scope === 'site'
+        ? `Data situs ${res.host} dibersihkan (${parts.join(', ')}).`
+        : `Data global dibersihkan (${parts.join(', ')}).`,
+    );
+    return res;
   };
 
   const handleDeleteSkill = async (id: string) => {
@@ -148,6 +170,7 @@ export function useSettingsState() {
     settings,
     setSettings,
     skills,
+    cacheCount,
     newHost,
     setNewHost,
     statusMsg,
@@ -165,7 +188,7 @@ export function useSettingsState() {
     downloadDumpPreview,
     handleExport,
     handleImport,
-    handleReset,
+    handleClearData,
     handleDeleteSkill,
   };
 }

@@ -35,7 +35,7 @@ This guide covers the project structure, local development workflow, testing set
 │   ├── scanner/                    # DOM extraction, fingerprinting, snapshot, media, SPA nav
 │   ├── shared/                     # Shared types and deterministic string hashing
 │   ├── skills/                     # Skill schema, matcher/executor, and validator
-│   ├── storage/                    # IndexedDB (skills/cache), chrome.storage.local, session
+│   ├── storage/                    # IndexedDB (skills/cache), chrome.storage.local, session, clearData
 │   ├── transport/                  # ChatTransport interface, ApiTransport, WebChatTransport
 │   │   └── adapters/               # WebChat selector config, runner, bridge, dump, selfTest
 │   └── ui/                         # FloatingPanel, SettingsSections, useSettingsState, CSS
@@ -98,6 +98,7 @@ pnpm test:watch
 | Test File | Coverage Area |
 | :--- | :--- |
 | `tests/autofill.test.ts` | Radio/checkbox selection, native input/textarea setters, `contenteditable`, Next button |
+| `tests/clear_data.test.tsx` | 2-mode (per-site & global) clear data logic, selective categories, and 2-step UI confirmation |
 | `tests/debug_dump.test.ts` | Redacted WebChat debug dumps, schema validation, and adapter self-test steps |
 | `tests/media.test.ts` | Image/SVG/canvas detection and media strategy fallback resolution |
 | `tests/protocol_agent.test.ts` | Nonce tool parsing, `jsonrepair`, Learn Loop iterations, and `save_skill` validation |

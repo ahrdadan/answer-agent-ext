@@ -13,6 +13,7 @@ function OptionsApp() {
     settings,
     setSettings,
     skills,
+    cacheCount,
     newHost,
     setNewHost,
     statusMsg,
@@ -29,7 +30,7 @@ function OptionsApp() {
     downloadDumpPreview,
     handleExport,
     handleImport,
-    handleReset,
+    handleClearData,
     handleDeleteSkill,
   } = useSettingsState();
 
@@ -60,12 +61,15 @@ function OptionsApp() {
       <SitesAndSkillsSection
         settings={settings}
         skills={skills}
+        cacheCount={cacheCount}
         newHost={newHost}
         onNewHostChange={setNewHost}
         onPersist={persist}
         onExportSkills={() => void handleExport()}
         onImportSkills={(e) => void handleImport(e)}
-        onResetAll={() => void handleReset()}
+        onClearData={async (req) => {
+          await handleClearData(req);
+        }}
         onDeleteSkill={(id) => void handleDeleteSkill(id)}
       />
 

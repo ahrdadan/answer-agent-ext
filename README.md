@@ -40,6 +40,7 @@
 - **Verified Autofill & Highlighting:** Supports native `input`/`textarea` value setters, `contenteditable` injection, option click verification, and configurable per-site output preferences (`highlightAnswer`, `autoClickAnswer`, `showAnswerText`).
 - **Manual & Auto-Next Modes:** Solve one question on demand or run a continuous auto-next loop across multi-page quizzes.
 - **Shadow DOM Floating Panel:** Draggable, minimizable FAB and expanded panel with live streaming output, answer confidence, copy button, and built-in Debug Console.
+- **2-Mode Clear Data (Per-Site & Global):** Selectively clear learned skills, cached answers, and site profiles for a single host or globally (with optional full Factory Reset) via an inline 2-step confirmation flow.
 - **Privacy & Safety First:** API keys live strictly in `chrome.storage.local` (stripped by `getSafePublicSettings` before messaging content scripts), sensitive inputs are excluded from DOM snapshots, and CAPTCHA/login gates are never bypassed.
 
 ## Transport Modes
@@ -117,6 +118,7 @@ pnpm build
 - [WebChat Adapters (In Development)](docs/WEBCHAT_ADAPTERS.md) — Current status, selector configuration (`WEBCHAT_ADAPTERS`), Debug Dump, and Self-Test tooling.
 - [Development Guide](docs/DEVELOPMENT.md) — Repository layout, tech stack, testing guidelines, and contribution workflow.
 - [Architecture & Design Decisions](docs/DECISIONS.md) — Key engineering decisions (Tailwind v4 in Shadow DOM, MV3 state persistence).
+- [Agent & LLM Context](AGENTS.md) — Instructions and architecture map for AI coding agents (see also [CLAUDE.md](CLAUDE.md), [Copilot Instructions](.github/copilot-instructions.md), and [llms.txt](llms.txt)).
 
 ## Limitations
 

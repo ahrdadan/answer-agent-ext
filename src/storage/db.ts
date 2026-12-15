@@ -10,6 +10,7 @@ interface CachedAnswerEntry {
   key: string;
   answer: AnswerPayload;
   cachedAt: number;
+  host?: string;
 }
 
 function openDb(): Promise<IDBDatabase> {
@@ -64,6 +65,34 @@ export async function deleteSkill(id: string): Promise<void> {
   await runTx(STORE_SKILLS, 'readwrite', (s) => s.delete(id));
 }
 
+export async function deleteSkillsByHost(host: string): Promise<number> {
+  const target = host.trim().toLowerCase();
+  if (!target) return 0;
+  const db = await openDb();
+  return new Promise<number>((resolve, reject) => {
+    const tx = db.transaction(STORE_SKILLS, 'readwrite');
+    const store = tx.objectStore(STORE_SKILLS);
+    const req = store.getAll();
+    let deleted = 0;
+    req.onsuccess = () => {
+      const rows = (req.result as unknown[]) ?? [];
+      for (const row of rows) {
+        const parsed = SkillSchema.safeParse(row);
+        if (parsed.success && parsed.data.match.host.toLowerCase() === target) {
+          store.delete(parsed.data.id);
+          deleted++;
+        }
+      }
+    };
+    req.onerror = () => reject(req.error);
+    tx.oncomplete = () => {
+      db.close();
+      resolve(deleted);
+    };
+    tx.onerror = () => reject(tx.error);
+  });
+}
+
 export async function clearAllSkills(): Promise<void> {
   await runTx(STORE_SKILLS, 'readwrite', (s) => s.clear());
 }
@@ -96,9 +125,52 @@ export async function getCachedAnswer(key: string): Promise<AnswerPayload | null
   return entry?.answer ?? null;
 }
 
-export async function setCachedAnswer(key: string, answer: AnswerPayload): Promise<void> {
-  const entry: CachedAnswerEntry = { key, answer, cachedAt: Date.now() };
+export async function setCachedAnswer(
+  key: string,
+  answer: AnswerPayload,
+  host?: string,
+): Promise<void> {
+  const entry: CachedAnswerEntry = {
+    key,
+    answer,
+    cachedAt: Date.now(),
+    ...(host ? { host: host.trim().toLowerCase() } : {}),
+  };
   await runTx(STORE_CACHE, 'readwrite', (s) => s.put(entry));
+}
+
+export async function getAnswerCacheCount(host?: string): Promise<number> {
+  const entries = await runTx<CachedAnswerEntry[]>(STORE_CACHE, 'readonly', (s) => s.getAll());
+  if (!host) return entries.length;
+  const target = host.trim().toLowerCase();
+  return entries.filter((e) => e.host?.toLowerCase() === target).length;
+}
+
+export async function clearAnswerCacheByHost(host: string): Promise<number> {
+  const target = host.trim().toLowerCase();
+  if (!target) return 0;
+  const db = await openDb();
+  return new Promise<number>((resolve, reject) => {
+    const tx = db.transaction(STORE_CACHE, 'readwrite');
+    const store = tx.objectStore(STORE_CACHE);
+    const req = store.getAll();
+    let deleted = 0;
+    req.onsuccess = () => {
+      const entries = (req.result as CachedAnswerEntry[]) ?? [];
+      for (const entry of entries) {
+        if (entry.host?.toLowerCase() === target) {
+          store.delete(entry.key);
+          deleted++;
+        }
+      }
+    };
+    req.onerror = () => reject(req.error);
+    tx.oncomplete = () => {
+      db.close();
+      resolve(deleted);
+    };
+    tx.onerror = () => reject(tx.error);
+  });
 }
 
 export async function clearAnswerCache(): Promise<void> {

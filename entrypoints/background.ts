@@ -303,7 +303,7 @@ export default defineBackground(() => {
                     lastUsed: Date.now(),
                   },
                 });
-                await setCachedAnswer(cacheKey, answer);
+                await setCachedAnswer(cacheKey, answer, msg.fingerprint.host);
 
                 port.postMessage({
                   type: 'ANSWER',

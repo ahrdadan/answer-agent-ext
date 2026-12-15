@@ -100,4 +100,4 @@ Both transports implement `ChatTransport` (`src/transport/interface.ts`):
 | `chrome.storage.local` | `answer_agent_settings` | Transport config, **API key**, excluded hosts, site profiles, UI prefs | Background, Popup, Options only (API key stripped via `getSafePublicSettings` before reaching content scripts) |
 | `chrome.storage.local` | `answer_agent_floating_ui` | Floating panel position & collapsed/hidden state | Content script |
 | `chrome.storage.session` | `agent_session_{tabId}` | Active loop metadata across MV3 service worker sleep cycles | Background only |
-| IndexedDB (`answer-agent-db`) | `skills`, `answer_cache` | Learned site `Skill` records and hashed `AnswerPayload` cache | Background (and Options/Popup via `db.ts`) |
+| IndexedDB (`answer-agent-db`) | `skills`, `answer_cache` | Learned site `Skill` records and hashed `AnswerPayload` cache (tagged with optional `host` for per-site clearing) | Background (and Options/Popup via `db.ts` and `clearData.ts`) |

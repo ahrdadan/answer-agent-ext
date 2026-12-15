@@ -79,4 +79,16 @@ When you visit a web page (unless excluded or hidden), Answer Agent renders a fl
   - View learned site skills (`host`, `pathPattern`, success/fail counts).
   - Delete individual skills so the agent re-learns a site layout.
   - **Export / Import Skills**: Back up or share learned skills as a `.json` bundle (`SkillExportBundleSchema`).
-  - **Reset All**: Clear saved skills, answer cache, or reset settings.
+
+### Clear Data (Partial / Global) (`Clear Data (Sebagian / Global)`)
+Located in **Popup -> Situs & Skill** (and shortcut `Clear data...` in the **Umum** active-site card) as well as **Options -> Situs & Skill**. It uses a **2-step inline confirmation** mechanism and supports two modes:
+
+1. **Per Situs (Sebagian)**:
+   - Targets a single hostname (auto-filled with the active tab's host in the Popup, or selectable/editable in Options).
+   - Independently choose which categories to remove for that host:
+     - **Skill situs** (learned selectors in IndexedDB)
+     - **Cache jawaban** (cached answers tagged with that host)
+     - **Profil & preferensi situs** (`siteProfiles[host]`)
+2. **Global (Semua Data)**:
+   - Clears all skills, answer caches, and/or site profiles across every website while **keeping your API key and transport settings intact** by default.
+   - Optionally check **Pengaturan global, API Key & posisi Floating UI (Factory Reset)** to perform a full factory reset to default extension settings.

@@ -1,0 +1,12 @@
+# Answer Agent
+
+> Chrome Manifest V3 extension (WXT, Preact, TypeScript, Tailwind CSS v4, Zod) that scans quiz pages, learns DOM structures via a nonce-secured LLM Learn Loop, caches reusable site skills in IndexedDB, and answers repeat pages via Fast Path with verified autofill. Note: API transport is stable; WebChat transport is currently in development.
+
+## Core Documentation
+- [README](README.md): Project overview, features, transport status, quick start, and scripts.
+- [AGENTS](AGENTS.md): Agent/LLM engineering guide, repository map, invariants, and verification commands.
+- [Architecture](docs/ARCHITECTURE.md): Execution contexts, Fast Path vs Learn Loop, fingerprinting, protocol, media pipeline, autofill, and storage boundaries.
+- [User Guide](docs/USER_GUIDE.md): Installation, API & WebChat setup, floating panel controls, site profiles, skill import/export, and 2-mode Clear Data.
+- [WebChat Adapters](docs/WEBCHAT_ADAPTERS.md): In-development WebChat DOM adapters, selector config, redacted Debug Dump, and Self-Test tooling.
+- [Development Guide](docs/DEVELOPMENT.md): Tech stack, directory structure, Vitest suites, and coding conventions.
+- [Design Decisions](docs/DECISIONS.md): Tailwind CSS v4 inside Shadow DOM and MV3 service worker state persistence.
