@@ -2,6 +2,7 @@ name: Release
 
 on:
   push:
+    branches: [main]
     tags:
       - 'v*'
   workflow_dispatch:
@@ -13,6 +14,10 @@ on:
 
 permissions:
   contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
   release:
@@ -70,13 +75,6 @@ jobs:
         id: meta
         run: |
           VERSION=$(node -p "require('./package.json').version")
-          if [ -n "${{ inputs.tag }}" ]; then
-            TAG="${{ inputs.tag }}"
-          elif [[ "${{ github.ref }}" == refs/tags/* ]]; then
-            TAG="${GITHUB_REF#refs/tags/}"
-          else
-            TAG="v${VERSION}"
-          fi
           mkdir -p .output/packages
           cp ".output/answer-agent-${VERSION}-chrome.zip" .output/packages/
           cp ".output/answer-agent-${VERSION}-chrome.crx" .output/packages/
@@ -84,24 +82,57 @@ jobs:
             cp ".output/answer-agent-${VERSION}-firefox.zip" .output/packages/
           fi
           (cd .output/packages && sha256sum * > SHA256SUMS.txt)
-          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
 
-      - name: Create GitHub Release
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: ${{ steps.meta.outputs.tag }}
-          name: Answer Agent ${{ steps.meta.outputs.tag }}
-          generate_release_notes: true
-          draft: false
-          prerelease: false
-          body: |
-            ## Downloads
-            - **Chrome MV3 (`.zip`)**: Extract and load via `chrome://extensions` -> **Developer mode** -> **Load unpacked**.
-            - **Chrome MV3 (`.crx`)**: Packaged CRX3 extension bundle (drag onto `chrome://extensions` with Developer mode enabled, or deploy via policy).
-            - **Firefox (`.zip`)**: Experimental Firefox build (`wxt zip -b firefox`).
-            - **`SHA256SUMS.txt`**: SHA-256 checksums for all assets.
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ steps.meta.outputs.version }}
+          INPUT_TAG: ${{ inputs.tag }}
+        run: |
+          NOTES_FILE="${{ runner.temp }}/release-notes.md"
+          cat << 'EOF' > "$NOTES_FILE"
+          ## Downloads
+          - **Chrome MV3 (`.zip`)**: Extract and load via `chrome://extensions` -> **Developer mode** -> **Load unpacked**.
+          - **Chrome MV3 (`.crx`)**: Packaged CRX3 extension bundle.
+          - **Firefox (`.zip`)**: Experimental Firefox build (`wxt zip -b firefox`).
+          - **`SHA256SUMS.txt`**: SHA-256 checksums for all bundled assets.
 
-            > **Note:** API mode (OpenAI-compatible) is stable; WebChat mode is currently in active development.
-          files: |
-            .output/packages/*
+          > **Note:** API mode (OpenAI-compatible) is stable; WebChat mode is currently in active development.
+          EOF
+
+          if [ -n "$INPUT_TAG" ]; then
+            TAG="$INPUT_TAG"
+            IS_PRERELEASE="false"
+            TITLE="Answer Agent ${TAG}"
+          elif [[ "${{ github.ref }}" == refs/tags/* ]]; then
+            TAG="${GITHUB_REF#refs/tags/}"
+            IS_PRERELEASE="false"
+            TITLE="Answer Agent ${TAG}"
+          elif ! gh release view "v${VERSION}" >/dev/null 2>&1; then
+            TAG="v${VERSION}"
+            IS_PRERELEASE="false"
+            TITLE="Answer Agent ${TAG}"
+          else
+            TAG="dev-latest"
+            IS_PRERELEASE="true"
+            TITLE="Answer Agent (Latest main)"
+            git push --force origin "${{ github.sha }}:refs/tags/${TAG}"
+          fi
+
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" .output/packages/* --clobber
+            gh release edit "$TAG" --title "$TITLE" --notes-file "$NOTES_FILE"
+          else
+            EXTRA_FLAGS="--generate-notes"
+            if [ "$IS_PRERELEASE" = "true" ]; then
+              EXTRA_FLAGS="--prerelease"
+            else
+              EXTRA_FLAGS="--generate-notes --latest"
+            fi
+            gh release create "$TAG" .output/packages/* \
+              --target "${{ github.sha }}" \
+              --title "$TITLE" \
+              --notes-file "$NOTES_FILE" \
+              $EXTRA_FLAGS
+          fi
