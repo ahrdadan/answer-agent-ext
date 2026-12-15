@@ -1,0 +1,44 @@
+{
+  "name": "answer-agent",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "author": "Ahmad Ramadhan <ahrdadan@gmail.com>",
+  "description": "Answer Agent MV3 Chrome Extension",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ahrdadan/answer-agent-ext.git"
+  },
+  "type": "module",
+  "scripts": {
+    "dev": "wxt",
+    "dev:firefox": "wxt -b firefox",
+    "build": "wxt build",
+    "build:firefox": "wxt build -b firefox",
+    "zip": "wxt zip",
+    "zip:firefox": "wxt zip -b firefox",
+    "compile": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "postinstall": "wxt prepare"
+  },
+  "devDependencies": {
+    "@preact/preset-vite": "^2.10.6",
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/chrome": "^0.3.10",
+    "jsdom": "^31.2.0",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^5.9.3",
+    "vite": "^8.1.5",
+    "vitest": "^5.1.2",
+    "web-ext": "^10.5.0",
+    "wxt": "^0.21.3"
+  },
+  "dependencies": {
+    "jsonrepair": "^3.15.0",
+    "lucide-preact": "^1.91.0",
+    "lucide-react": "^1.91.0",
+    "preact": "^11.3.0",
+    "zod": "^4.6.7"
+  }
+}
