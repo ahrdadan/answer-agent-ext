@@ -25,6 +25,7 @@ It scans quiz/question pages, learns DOM structures through a nonce-secured LLM 
 - `src/fill/` — `autofill.ts` (radio/checkbox click + verification, native setter, `contenteditable`, next button).
 - `src/ui/` — `FloatingPanel.tsx`, `SettingsSections.tsx`, `useSettingsState.ts`, `tailwind.css`.
 - `tests/` — Vitest + jsdom unit and UI test suites.
+- `.github/workflows/` — GitHub Actions CI (`ci.yml`) and Release (`release.yml`) workflows building downloadable `.zip` and `.crx` bundles.
 - `docs/` — Modular documentation (`ARCHITECTURE.md`, `USER_GUIDE.md`, `WEBCHAT_ADAPTERS.md`, `DEVELOPMENT.md`, `DECISIONS.md`).
 
 ## Essential Commands

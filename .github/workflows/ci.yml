@@ -1,0 +1,91 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-package:
+    name: Typecheck, Test & Package (ZIP / CRX)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Type-check
+        run: pnpm compile
+
+      - name: Run unit & UI tests
+        run: pnpm test
+
+      - name: Build & zip Chrome MV3 and Firefox bundles
+        run: |
+          pnpm zip
+          pnpm zip:firefox
+
+      - name: Package Chrome CRX3
+        env:
+          CRX_PRIVATE_KEY: ${{ secrets.CRX_PRIVATE_KEY }}
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          KEY_PATH="${{ runner.temp }}/crx-key.pem"
+          if [ -n "$CRX_PRIVATE_KEY" ]; then
+            printf '%s\n' "$CRX_PRIVATE_KEY" > "$KEY_PATH"
+            chmod 600 "$KEY_PATH"
+          fi
+          pnpm dlx crx3 .output/chrome-mv3 -p "$KEY_PATH" -o ".output/answer-agent-${VERSION}-chrome.crx"
+          rm -f "$KEY_PATH"
+
+      - name: Clean up temporary CRX key (safety)
+        if: always()
+        run: rm -f "${{ runner.temp }}/crx-key.pem"
+
+      - name: Collect release packages & checksums
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          mkdir -p .output/packages
+          cp ".output/answer-agent-${VERSION}-chrome.zip" .output/packages/
+          cp ".output/answer-agent-${VERSION}-chrome.crx" .output/packages/
+          if [ -f ".output/answer-agent-${VERSION}-firefox.zip" ]; then
+            cp ".output/answer-agent-${VERSION}-firefox.zip" .output/packages/
+          fi
+          (cd .output/packages && sha256sum * > SHA256SUMS.txt)
+          ls -lh .output/packages
+
+      - name: Upload bundled extension packages (ZIP & CRX)
+        uses: actions/upload-artifact@v4
+        with:
+          name: answer-agent-packages
+          path: .output/packages/*
+          retention-days: 30
+          if-no-files-found: error
+
+      - name: Upload unpacked Chrome MV3 build
+        uses: actions/upload-artifact@v4
+        with:
+          name: answer-agent-chrome-mv3-unpacked
+          path: .output/chrome-mv3/
+          retention-days: 14
+          if-no-files-found: error

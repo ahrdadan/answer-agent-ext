@@ -81,6 +81,19 @@ pnpm zip
 
 ---
 
+## CI/CD & Release Packaging
+
+Two GitHub Actions workflows live in `.github/workflows/`:
+
+- **`.github/workflows/ci.yml`** (runs on `push` to `main`, `pull_request`, and `workflow_dispatch`):
+  - Runs `pnpm compile`, `pnpm test`, `pnpm zip`, `pnpm zip:firefox`, and packages `.output/chrome-mv3` into `.crx` via `pnpm dlx crx3`.
+  - Uploads **`answer-agent-packages`** (`answer-agent-<version>-chrome.zip`, `answer-agent-<version>-chrome.crx`, `answer-agent-<version>-firefox.zip`, and `SHA256SUMS.txt`) and **`answer-agent-chrome-mv3-unpacked`** as downloadable workflow artifacts.
+- **`.github/workflows/release.yml`** (runs on `v*` tags and `workflow_dispatch`):
+  - Runs the same verification and packaging pipeline and publishes a GitHub Release with downloadable `.zip`, `.crx`, and `SHA256SUMS.txt` assets.
+- **Stable Extension ID for `.crx`:** Add an optional `CRX_PRIVATE_KEY` repository secret (PEM-formatted RSA key) in GitHub Settings; if omitted, CI generates an ephemeral key for packaging and deletes it immediately after building the `.crx`.
+
+---
+
 ## Testing
 
 All tests run under Vitest with `jsdom`:

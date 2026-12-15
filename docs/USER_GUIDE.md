@@ -9,7 +9,13 @@ This guide covers installing **Answer Agent**, configuring your LLM transport, u
 
 ## 1. Installation
 
-1. Build the extension (or use a release build):
+### Option A: Download Pre-Built Packages (ZIP / CRX)
+- **GitHub Releases:** Download `answer-agent-<version>-chrome.zip` or `answer-agent-<version>-chrome.crx` from the repository's **Releases** page.
+- **GitHub Actions Artifacts (Latest `main`):** Open **Actions -> CI**, select the latest green run, and download **`answer-agent-packages`** (includes Chrome `.zip`, Chrome `.crx`, Firefox `.zip`, and `SHA256SUMS.txt`).
+- To install the `.zip`: extract it, open `chrome://extensions`, turn on **Developer mode**, click **Load unpacked**, and select the extracted folder.
+
+### Option B: Build Locally from Source
+1. Build the extension:
    ```bash
    pnpm install
    pnpm build

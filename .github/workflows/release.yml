@@ -1,0 +1,105 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag (leave empty to use v<package.json version>)'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Build & Publish GitHub Release
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Type-check & test
+        run: |
+          pnpm compile
+          pnpm test
+
+      - name: Build & zip Chrome MV3 and Firefox bundles
+        run: |
+          pnpm zip
+          pnpm zip:firefox
+
+      - name: Package Chrome CRX3
+        env:
+          CRX_PRIVATE_KEY: ${{ secrets.CRX_PRIVATE_KEY }}
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          KEY_PATH="${{ runner.temp }}/crx-key.pem"
+          if [ -n "$CRX_PRIVATE_KEY" ]; then
+            printf '%s\n' "$CRX_PRIVATE_KEY" > "$KEY_PATH"
+            chmod 600 "$KEY_PATH"
+          fi
+          pnpm dlx crx3 .output/chrome-mv3 -p "$KEY_PATH" -o ".output/answer-agent-${VERSION}-chrome.crx"
+          rm -f "$KEY_PATH"
+
+      - name: Clean up temporary CRX key (safety)
+        if: always()
+        run: rm -f "${{ runner.temp }}/crx-key.pem"
+
+      - name: Prepare release assets & checksums
+        id: meta
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          if [ -n "${{ inputs.tag }}" ]; then
+            TAG="${{ inputs.tag }}"
+          elif [[ "${{ github.ref }}" == refs/tags/* ]]; then
+            TAG="${GITHUB_REF#refs/tags/}"
+          else
+            TAG="v${VERSION}"
+          fi
+          mkdir -p .output/packages
+          cp ".output/answer-agent-${VERSION}-chrome.zip" .output/packages/
+          cp ".output/answer-agent-${VERSION}-chrome.crx" .output/packages/
+          if [ -f ".output/answer-agent-${VERSION}-firefox.zip" ]; then
+            cp ".output/answer-agent-${VERSION}-firefox.zip" .output/packages/
+          fi
+          (cd .output/packages && sha256sum * > SHA256SUMS.txt)
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.meta.outputs.tag }}
+          name: Answer Agent ${{ steps.meta.outputs.tag }}
+          generate_release_notes: true
+          draft: false
+          prerelease: false
+          body: |
+            ## Downloads
+            - **Chrome MV3 (`.zip`)**: Extract and load via `chrome://extensions` -> **Developer mode** -> **Load unpacked**.
+            - **Chrome MV3 (`.crx`)**: Packaged CRX3 extension bundle (drag onto `chrome://extensions` with Developer mode enabled, or deploy via policy).
+            - **Firefox (`.zip`)**: Experimental Firefox build (`wxt zip -b firefox`).
+            - **`SHA256SUMS.txt`**: SHA-256 checksums for all assets.
+
+            > **Note:** API mode (OpenAI-compatible) is stable; WebChat mode is currently in active development.
+          files: |
+            .output/packages/*

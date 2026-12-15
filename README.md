@@ -11,6 +11,7 @@
     <img src="https://img.shields.io/badge/TypeScript-5.9-3178C6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript" />
     <img src="https://img.shields.io/badge/UI-Preact%20%2B%20Tailwind%20v4-38BDF8?style=flat-square" alt="Preact + Tailwind v4" />
     <img src="https://img.shields.io/badge/WebChat%20Mode-In%20Development-F59E0B?style=flat-square" alt="WebChat In Development" />
+    <a href="https://github.com/ahrdadan/answer-agent-ext/actions/workflows/ci.yml"><img src="https://github.com/ahrdadan/answer-agent-ext/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
     <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-10B981?style=flat-square" alt="MIT License" /></a>
   </p>
 </div>
@@ -71,20 +72,31 @@ For full technical details, see [Architecture Documentation](docs/ARCHITECTURE.m
 
 ## Quick Start
 
-### Prerequisites
+### Option 1: Download Pre-Built Bundle (CI/CD)
+
+You can download ready-to-install `.zip` and `.crx` packages without building locally:
+
+1. **From GitHub Releases (Recommended):** Go to [Releases](https://github.com/ahrdadan/answer-agent-ext/releases) and download `answer-agent-<version>-chrome.zip` or `answer-agent-<version>-chrome.crx`.
+2. **From GitHub Actions (Latest `main` build):** Open the [CI workflow](https://github.com/ahrdadan/answer-agent-ext/actions/workflows/ci.yml), click the latest successful run, and download the **`answer-agent-packages`** artifact (contains Chrome `.zip`, Chrome `.crx`, Firefox `.zip`, and `SHA256SUMS.txt`) or **`answer-agent-chrome-mv3-unpacked`**.
+
+To install the `.zip` in Chrome: unzip it, open `chrome://extensions`, enable **Developer mode**, click **Load unpacked**, and select the extracted folder.
+
+### Option 2: Build from Source
+
+#### Prerequisites
 
 - **Node.js** 18+ (recommended: 20+)
 - **pnpm**
 - **Google Chrome** (or Chromium-based browser)
 
-### 1. Install & Build
+#### 1. Install & Build
 
 ```bash
 pnpm install
 pnpm build
 ```
 
-### 2. Load into Chrome
+#### 2. Load into Chrome
 
 1. Open `chrome://extensions`
 2. Enable **Developer mode**
